@@ -1,4 +1,4 @@
-import { ArrowRight, Printer } from 'lucide-react'
+import { ArrowRight, FileSpreadsheet, Printer } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { useState } from 'react'
 import { Button } from '../../../components/ui/Button'
@@ -7,7 +7,7 @@ import { Badge, LINK, PageHeader } from '../../../components/ui/page'
 import { EmptyState, ErrorState, Loading } from '../../../components/ui/states'
 import { useCurrentUser } from '../../auth/context'
 import { DocumentView } from '../document/DocumentView'
-import { browserExporters } from '../export/browserPrint'
+import { exporters as defaultExporters } from '../export'
 import { ReportError } from '../core/errors'
 import { exportReport, FORMAT_LABELS, type ExportFormat, type Exporters } from '../core/renderer'
 import type { ReportDocument } from '../core/model'
@@ -58,7 +58,7 @@ function Runner({ registry, definition, exporters }: { registry: ReportRegistry;
         <>
           <div className="no-print flex flex-wrap items-center gap-2">
             {available.map((f) => (
-              <Button key={f} variant="secondary" onClick={() => void doExport(f, state.document)}><Printer className="size-4" aria-hidden />{f === 'pdf' ? 'حفظ PDF' : FORMAT_LABELS[f]}</Button>
+              <Button key={f} variant="secondary" onClick={() => void doExport(f, state.document)}>{f === 'excel' ? <FileSpreadsheet className="size-4" aria-hidden /> : <Printer className="size-4" aria-hidden />}{f === 'pdf' ? 'حفظ PDF' : FORMAT_LABELS[f]}</Button>
             ))}
             {available.includes('pdf') && <span className="text-xs text-slate-500">لحفظ PDF اختر «حفظ كملف PDF» من نافذة الطباعة.</span>}
           </div>
@@ -70,7 +70,7 @@ function Runner({ registry, definition, exporters }: { registry: ReportRegistry;
   )
 }
 
-export function ReportPage({ registry = reportRegistry, exporters = browserExporters }: { registry?: ReportRegistry; exporters?: Exporters }) {
+export function ReportPage({ registry = reportRegistry, exporters = defaultExporters }: { registry?: ReportRegistry; exporters?: Exporters }) {
   const { id = '' } = useParams()
   const { role } = useCurrentUser()
   let definition: ReportDefinition
