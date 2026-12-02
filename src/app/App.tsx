@@ -1,9 +1,10 @@
+import { lazy, Suspense, type ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from '../components/layout/AppLayout'
 import { ToastProvider } from '../components/ui/ToastProvider'
 import { PageHeader } from '../components/ui/page'
-import { ErrorState } from '../components/ui/states'
+import { ErrorState, Loading } from '../components/ui/states'
 import { AssignmentsPage } from '../features/admin/AssignmentsPage'
 import { ServantsPage } from '../features/admin/ServantsPage'
 import { AssistancePanel } from '../features/assistance/AssistancePanel'
@@ -21,7 +22,10 @@ import { RequireAuth, RequireRole } from '../features/auth/guards'
 import { DashboardPage } from '../features/dashboard/DashboardPage'
 import { configError } from '../lib/supabase'
 import { MANAGERS } from '../types/roles'
-import type { ReactNode } from 'react'
+
+// مركز التقارير في حزمة منفصلة: لا يزيد حجم التحميل الأول
+const ReportCenterPage = lazy(() => import('../features/reporting/center/ReportCenterPage').then((m) => ({ default: m.ReportCenterPage })))
+const ReportPage = lazy(() => import('../features/reporting/center/ReportPage').then((m) => ({ default: m.ReportPage })))
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30_000 } } })
 
@@ -57,7 +61,9 @@ export function App() {
                   <Route path="clothing" element={<ClothingPage />} />
                   <Route path="account" element={<AccountPage />} />
                   <Route element={<RequireRole roles={MANAGERS} />}>
-                    <Route path="reports" element={<ReportsPage />} />
+                    <Route path="reports" element={<Suspense fallback={<Loading />}><ReportCenterPage /></Suspense>} />
+                    <Route path="reports/legacy" element={<ReportsPage />} />
+                    <Route path="reports/:id" element={<Suspense fallback={<Loading />}><ReportPage /></Suspense>} />
                     <Route path="servants" element={<ServantsPage />} />
                     <Route path="assignments" element={<AssignmentsPage />} />
                   </Route>

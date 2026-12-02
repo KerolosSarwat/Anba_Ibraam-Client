@@ -33,6 +33,7 @@ describe('registry', () => {
   it.each([
     [[definition(), definition()]],
     [[definition({ id: 'Bad Id' })]],
+    [[definition({ id: 'legacy' })]],
     [[definition({ roles: [] })]],
     [[definition({ formats: [] })]],
     [[definition({ filters: [{ id: 'a', label: 'a', type: 'text' }, { id: 'a', label: 'b', type: 'text' }] })]],

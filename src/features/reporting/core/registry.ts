@@ -14,6 +14,9 @@ export const CATEGORIES = {
   servants: 'تقارير الخدام',
   clothing: 'تقارير الملابس',
 } as const
+/** مسارات ثابتة تحت /reports لا يجوز استخدامها كمعرف تقرير */
+export const RESERVED_IDS: readonly string[] = ['legacy']
+
 export type Category = keyof typeof CATEGORIES
 
 export type ReportUser = { id: string; fullName: string; role: Role }
@@ -64,7 +67,7 @@ export type ReportRegistry = {
 export function createRegistry(definitions: readonly ReportDefinition[]): ReportRegistry {
   const byId = new Map<string, ReportDefinition>()
   for (const d of definitions) {
-    const problem = !/^[a-z][a-z0-9-]*$/.test(d.id) ? 'invalid id'
+    const problem = !/^[a-z][a-z0-9-]*$/.test(d.id) || RESERVED_IDS.includes(d.id) ? 'invalid id'
       : byId.has(d.id) ? 'duplicate id'
       : !d.roles.length ? 'no roles'
       : !d.formats.length ? 'no formats'

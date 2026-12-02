@@ -51,9 +51,12 @@ export type SelectOptions<T extends ReportTable, K extends ReportColumn<T>> = {
   maxRows?: number
 }
 
+/** كل صف يتضمن id دائمًا (يُجلب لاكتشاف التكرار) */
+export type ReportRow<T extends ReportTable, K extends ReportColumn<T>> = Pick<Tables[T], K | Extract<'id', keyof Tables[T]>>
+
 export type ReportQuery = <T extends ReportTable, K extends ReportColumn<T>>(
   table: T, options: SelectOptions<T, K>,
-) => Promise<Pick<Tables[T], K>[]>
+) => Promise<ReportRow<T, K>[]>
 
 function checkAllowed(table: string, columns: readonly string[]) {
   const allowed: readonly string[] | undefined = Object.hasOwn(REPORT_COLUMNS, table)
@@ -108,6 +111,6 @@ export function createReportQuery(source: RowSource, signal?: AbortSignal): Repo
         if (!page.rows.length || received > page.count) throw new ReportError('data-changed')
       }
     }
-    return [...rows.values()] as Pick<Tables[T], K>[]
+    return [...rows.values()] as ReportRow<T, K>[]
   }
 }

@@ -1,6 +1,6 @@
 import { Download, Printer } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
 import { DataTable } from '../../components/ui/DataTable'
 import { FilterBar, FilterInput, FilterSelect, LINK, PageHeader, Ready, Tabs } from '../../components/ui/page'
@@ -19,7 +19,9 @@ export function ReportsPage() {
     visits: useTable('visits'), assistance: useTable('assistance_records'), types: useTable('assistance_types'),
     assignments: useTable('family_assignments'), profiles: useTable('profiles'),
   }
-  const [key, setKey] = useState('families')
+  const [params] = useSearchParams()
+  const requested = params.get('r') ?? ''
+  const [key, setKey] = useState(Object.hasOwn(REPORTS, requested) ? requested : 'families')
   const [f, setF] = useState(EMPTY)
   const report = REPORTS[key]
 
