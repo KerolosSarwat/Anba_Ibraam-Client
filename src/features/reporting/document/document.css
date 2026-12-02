@@ -1,0 +1,19 @@
+/* قالب المستند المشترك: معاينة على الشاشة وطباعة A4 بنفس العناصر */
+.report-doc { background: #fff; color: #0f172a; }
+.report-doc table { width: 100%; border-collapse: collapse; }
+.report-doc thead { display: table-header-group; }
+.report-doc tfoot { display: table-row-group; }
+.report-doc tr, .report-doc .keep { break-inside: avoid; }
+.report-doc h2 { break-after: avoid; }
+.report-doc .bar { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+
+@media screen {
+  .report-doc { border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 1rem; }
+  .report-doc .table-scroll { overflow-x: auto; }
+}
+
+@media print {
+  .report-doc { border: 0; padding: 0; font-size: 11px; }
+  .report-doc .table-scroll { overflow: visible; }
+  .report-doc th { background: #eef6f4 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

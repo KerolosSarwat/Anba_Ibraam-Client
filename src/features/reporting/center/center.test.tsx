@@ -98,8 +98,7 @@ describe('report page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'إنشاء التقرير' }))
     expect(await screen.findByText('لا توجد بيانات مطابقة')).toBeTruthy()
     expect(d.provide).toHaveBeenCalledTimes(1)
-    expect(screen.getByText('النوع').closest('div')?.textContent).toBe('النوعأ')
-    expect(screen.getByText(/بواسطة مستخدم/)).toBeTruthy()
+    expect(screen.getByText('الفلاتر المطبقة: النوع: أ')).toBeTruthy()
   })
 
   it('shows provider failures instead of an empty result', async () => {
@@ -111,11 +110,29 @@ describe('report page', () => {
     expect(screen.queryByText('لا توجد بيانات مطابقة')).toBeNull()
   })
 
-  it('refuses to display data when the report has no layout', async () => {
-    const d = definition({ provide: async () => ({ sections: [{ kind: 'notes', id: 'n', title: 't', paragraphs: ['x'] }], empty: false }) })
-    openReport(createRegistry([d]), 'admin')
+  it('shows the document with print and PDF actions that use the same document', async () => {
+    const doc = { sections: [{ kind: 'notes' as const, id: 'n', title: 'ملاحظات', paragraphs: ['نص التقرير'] }], empty: false }
+    const d = definition({ formats: ['print', 'pdf', 'excel'], provide: async () => doc })
+    const print = vi.fn(async () => {})
+    const registry = createRegistry([d])
+    mount(<Routes><Route path="/reports/:id" element={<ReportPage registry={registry} exporters={{ print, pdf: print }} />} /></Routes>, 'admin', '/reports/sample')
     fireEvent.change(screen.getByLabelText('النوع *'), { target: { value: 'a' } })
     fireEvent.click(screen.getByRole('button', { name: 'إنشاء التقرير' }))
-    expect(await screen.findByText('لا يوجد قالب عرض لهذا التقرير.')).toBeTruthy()
+    expect(await screen.findByText('نص التقرير')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Excel' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'طباعة' }))
+    fireEvent.click(screen.getByRole('button', { name: 'حفظ PDF' }))
+    await waitFor(() => expect(print).toHaveBeenCalledTimes(2))
+    expect((print.mock.calls as unknown[][])[0][0]).toBe((print.mock.calls as unknown[][])[1][0])
+  })
+
+  it('shows export failures', async () => {
+    const d = definition({ provide: async () => ({ sections: [{ kind: 'notes' as const, id: 'n', title: 't', paragraphs: ['x'] }], empty: false }) })
+    const registry = createRegistry([d])
+    mount(<Routes><Route path="/reports/:id" element={<ReportPage registry={registry} exporters={{ print: async () => { throw new Error('boom') } }} />} /></Routes>, 'admin', '/reports/sample')
+    fireEvent.change(screen.getByLabelText('النوع *'), { target: { value: 'a' } })
+    fireEvent.click(screen.getByRole('button', { name: 'إنشاء التقرير' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'طباعة' }))
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('حدث خطأ غير متوقع'))
   })
 })
