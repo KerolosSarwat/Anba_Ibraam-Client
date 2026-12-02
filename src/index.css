@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Cairo", system-ui, sans-serif;
+  --color-brand-50: #eef6f4;
+  --color-brand-100: #d5e9e5;
+  --color-brand-600: #2a756d;
+  --color-brand-700: #1f5c57;
+  --color-brand-900: #143c39;
+  --color-sand-50: #f8f7f3;
+}
+
+body {
+  @apply bg-sand-50 text-slate-800 antialiased;
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+  th, td { white-space: normal !important; min-width: 0 !important; padding: 4px !important; }
+  table { font-size: 11px; }
+  @page { size: A4 landscape; margin: 10mm; }
+}

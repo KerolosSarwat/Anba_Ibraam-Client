@@ -1,0 +1,10 @@
+export const ROLES = ['admin', 'supervisor', 'servant'] as const
+export type Role = (typeof ROLES)[number]
+
+export const ROLE_LABELS: Record<Role, string> = {
+  admin: 'مسؤول النظام',
+  supervisor: 'مشرف',
+  servant: 'خادم',
+}
+
+export const MANAGERS: readonly Role[] = ['admin', 'supervisor']
