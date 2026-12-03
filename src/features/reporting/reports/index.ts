@@ -1,9 +1,9 @@
 import { createRegistry, type ReportDefinition } from '../core/registry'
+import { familyReport } from './family/definition'
 
 /**
  * سجل التقارير المعتمدة. إضافة تقرير = ملف تعريف في reports/<id>/ وسطر هنا.
- * فارغ عمدًا في المرحلة 1: لا تظهر تقارير غير مكتملة.
  */
-const definitions: ReportDefinition[] = []
+const definitions: ReportDefinition[] = [familyReport]
 
 export const reportRegistry = createRegistry(definitions)

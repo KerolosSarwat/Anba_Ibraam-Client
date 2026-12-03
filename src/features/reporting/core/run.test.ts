@@ -21,8 +21,10 @@ const run = (d: ReportDefinition, extra: Partial<Parameters<typeof runReport>[1]
   runReport(createRegistry([d]), { reportId: d.id, filters: {}, user: user('admin'), source: memorySource([]).source, ...extra })
 
 describe('registry', () => {
-  it('ships with no unfinished reports', () => {
-    expect(reportRegistry.list('admin')).toEqual([])
+  it('ships only finished reports, each with a unique stable id and a Stage-valid definition', () => {
+    const ids = reportRegistry.list('admin').map((d) => d.id)
+    expect(ids).toEqual(['family-comprehensive'])
+    expect(reportRegistry.get('family-comprehensive', 'servant').titleAr).toBe('تقرير الأسرة الشامل')
   })
   it('lists only what the role may open', () => {
     const r = createRegistry([definition(), definition({ id: 'shared', roles: ['admin', 'servant'] })])

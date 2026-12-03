@@ -10,7 +10,7 @@ export const NAV_ITEMS: NavItem[] = [
   { path: '/visits', label: 'الافتقاد', icon: ClipboardList },
   { path: '/assistance', label: 'المساعدات', icon: HandHeart },
   { path: '/clothing', label: 'ملابس العيد', icon: Shirt },
-  { path: '/reports', label: 'التقارير', icon: BarChart3, roles: MANAGERS },
+  { path: '/reports', label: 'التقارير', icon: BarChart3 },
   { path: '/servants', label: 'إدارة الخدام', icon: UserCog, roles: MANAGERS },
   { path: '/assignments', label: 'إسناد الأسر', icon: UserCheck, roles: MANAGERS },
   { path: '/account', label: 'إعدادات الحساب', icon: Settings },

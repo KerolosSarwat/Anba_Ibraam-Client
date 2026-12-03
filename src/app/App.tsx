@@ -60,10 +60,11 @@ export function App() {
                   <Route path="assistance" element={<Page title="المساعدات"><AssistancePanel /></Page>} />
                   <Route path="clothing" element={<ClothingPage />} />
                   <Route path="account" element={<AccountPage />} />
+                  {/* مركز التقارير لكل الأدوار: كل تقرير يحدد أدواره، والبيانات تحميها RLS */}
+                  <Route path="reports" element={<Suspense fallback={<Loading />}><ReportCenterPage /></Suspense>} />
+                  <Route path="reports/:id" element={<Suspense fallback={<Loading />}><ReportPage /></Suspense>} />
                   <Route element={<RequireRole roles={MANAGERS} />}>
-                    <Route path="reports" element={<Suspense fallback={<Loading />}><ReportCenterPage /></Suspense>} />
                     <Route path="reports/legacy" element={<ReportsPage />} />
-                    <Route path="reports/:id" element={<Suspense fallback={<Loading />}><ReportPage /></Suspense>} />
                     <Route path="servants" element={<ServantsPage />} />
                     <Route path="assignments" element={<AssignmentsPage />} />
                   </Route>

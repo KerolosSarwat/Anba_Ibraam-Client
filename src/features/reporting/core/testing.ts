@@ -6,8 +6,17 @@ export function memorySource(rows: Record<string, unknown>[], cap = 1000) {
   const source: RowSource = {
     async page(request, from, to) {
       requests.push({ request, from, to })
-      const matching = rows.filter((row) => request.where.every((c) =>
-        c.op === 'in' ? c.value.includes(row[c.column] as string) : c.op === 'eq' ? row[c.column] === c.value : true))
+      const matching = rows.filter((row) => request.where.every((c) => {
+        const v = row[c.column] as string | number | null | undefined
+        switch (c.op) {
+          case 'in': return c.value.includes(v as string)
+          case 'eq': return v === c.value
+          case 'isNull': return v === null || v === undefined
+          case 'gte': return v != null && v >= c.value
+          case 'lte': return v != null && v <= c.value
+          case 'lt': return v != null && v < c.value
+        }
+      }))
       return { rows: matching.slice(from, Math.min(to + 1, from + cap)), count: matching.length }
     },
   }
