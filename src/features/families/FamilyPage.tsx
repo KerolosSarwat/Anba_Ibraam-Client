@@ -115,7 +115,7 @@ export function FamilyPage() {
               <DataTable rows={list.filter((m) => m.life_status === 'living')} rowKey={(m) => m.id} empty="لا يوجد أفراد" columns={[
                 { header: 'الاسم', cell: (m) => <Link className={LINK} to={`/members/${m.id}`}>{m.full_name}</Link> },
                 ...defs.map((d) => ({ header: d.name, cell: (m: Member) => measurementValue(latest.get(`${m.id}|${d.id}`)) || '—' })),
-                { header: 'الإجراءات', cell: (m) => <LinkButton onClick={() => setMeasuring(m)}>تسجيل مقاسات</LinkButton> },
+                { header: 'الإجراءات', cell: (m) => user.role === 'service_secretary' ? '—' : <LinkButton onClick={() => setMeasuring(m)}>تسجيل مقاسات</LinkButton> },
               ]} />
             )}
 
