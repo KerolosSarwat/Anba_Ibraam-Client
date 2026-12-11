@@ -10,7 +10,7 @@ import { db } from '../../lib/supabase'
 import { useAuth } from './context'
 
 const schema = z.object({
-  phone: z.string().trim().regex(/^01[0-9]{9}$/, 'رقم الموبايل يجب أن يتكون من 11 رقمًا ويبدأ بـ 01'),
+  identifier: z.string().trim().refine((v) => /^01[0-9]{9}$/.test(v) || z.email().safeParse(v).success, 'أدخل رقم موبايل صحيحًا أو بريدًا إلكترونيًا صحيحًا'),
   password: z.string().min(1, 'أدخل كلمة المرور'),
 })
 type Values = z.infer<typeof schema>
@@ -23,14 +23,17 @@ export function LoginPage() {
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { phone: '', password: '' } })
+  } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { identifier: '', password: '' } })
 
   if (session) return <Navigate to={from} replace />
   if (loading) return <Loading full />
 
   const submit = handleSubmit(async (values) => {
     try {
-      const { error } = await db().auth.signInWithPassword({ phone: '+20' + values.phone.slice(1), password: values.password })
+      const credentials = /^01[0-9]{9}$/.test(values.identifier)
+        ? { phone: '+20' + values.identifier.slice(1), password: values.password }
+        : { email: values.identifier, password: values.password }
+      const { error } = await db().auth.signInWithPassword(credentials)
       if (error) throw error
     } catch (error) {
       setError('root', { message: errorMessage(error) })
@@ -45,8 +48,8 @@ export function LoginPage() {
         </h1>
         <p className="mt-1 mb-6 text-center text-sm text-slate-500">تسجيل دخول الخدام</p>
         <form onSubmit={submit} noValidate className="grid gap-4">
-          <TextField label="رقم الموبايل" type="tel" dir="ltr" inputMode="numeric" autoComplete="username"
-            error={errors.phone?.message} {...register('phone')} />
+          <TextField label="رقم الموبايل أو البريد الإلكتروني" type="text" dir="ltr" autoComplete="username"
+            error={errors.identifier?.message} {...register('identifier')} />
           <TextField label="كلمة المرور" type="password" dir="ltr" autoComplete="current-password"
             error={errors.password?.message} {...register('password')} />
           {errors.root && (
