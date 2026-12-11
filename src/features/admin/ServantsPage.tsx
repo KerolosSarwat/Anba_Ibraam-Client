@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Button } from '../../components/ui/Button'
 import { DataTable } from '../../components/ui/DataTable'
 import type { Field, OutputValues } from '../../components/ui/fields'
 import { FormDialog } from '../../components/ui/FormDialog'
@@ -11,6 +12,7 @@ import type { Profile } from '../../types/db'
 import { toOptions } from '../../types/labels'
 import { ROLE_LABELS, ROLES, type Role } from '../../types/roles'
 import { useCurrentUser } from '../auth/context'
+import { CreateServantDialog } from './CreateServantDialog'
 
 function ServantForm({ profile, roles, self, onClose }: { profile: Profile; roles: Role[]; self: boolean; onClose: () => void }) {
   const current = ROLES.find((r) => roles.includes(r))
@@ -44,14 +46,17 @@ export function ServantsPage() {
   const roles = useTable('user_roles')
   const assignments = useTable('family_assignments', { unassigned_at: null })
   const [editing, setEditing] = useState<Profile>()
+  const [creating, setCreating] = useState(false)
   const rolesOf = (id: string) => (roles.data ?? []).filter((r) => r.user_id === id).map((r) => r.role)
 
   return (
     <div className="grid gap-4">
       <PageHeader title="إدارة الخدام"><Link to="/assignments" className={LINK}>إسناد الأسر</Link></PageHeader>
+      {admin && <Button className="justify-self-start" onClick={() => setCreating(true)}>إضافة خادم جديد</Button>}
       <p className="rounded-lg bg-brand-50 p-3 text-sm">
-        إنشاء حساب خادم جديد يتم من لوحة Supabase (Authentication ← Users)، ثم يظهر هنا لتحديد بياناته.
-        {!admin && ' تعديل الحسابات متاح لمسؤول النظام فقط.'}
+        {admin
+          ? 'يمكنك إنشاء حساب خادم جديد من هنا، وسيُضاف تلقائيًا بدور خادم. ويمكنك تغيير دوره أو إسناد الأسر له بعد الإنشاء.'
+          : 'عرض بيانات الخدام متاح للمشرف، أما إنشاء الحسابات وتعديل الأدوار فمتاح لمسؤول النظام فقط.'}
       </p>
       <Ready queries={[profiles, roles, assignments]}>
         {() => (
@@ -65,6 +70,7 @@ export function ServantsPage() {
           ]} />
         )}
       </Ready>
+      {creating && <CreateServantDialog onClose={() => setCreating(false)} />}
       {editing && <ServantForm profile={editing} roles={rolesOf(editing.id)} self={editing.id === user.id} onClose={() => setEditing(undefined)} />}
     </div>
   )
