@@ -12,7 +12,7 @@ export function CreateServantDialog({ onClose }: { onClose: () => void }) {
   const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
 
-  const save = useSave(async () => {
+  const save = useSave<void>(async () => {
     const { data, error } = await db().functions.invoke('admin-create-servant', {
       body: { full_name: fullName.trim(), email: email.trim(), phone, password },
     })
