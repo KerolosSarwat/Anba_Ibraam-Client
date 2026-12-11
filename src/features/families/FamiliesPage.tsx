@@ -7,10 +7,13 @@ import { Badge, FilterBar, FilterInput, FilterSelect, LINK, PageHeader, Ready } 
 import { useTable } from '../../lib/data'
 import { matches, num, unique } from '../../lib/format'
 import { useIsManager } from './access'
+import { useCurrentUser } from '../auth/context'
 import { FamilyForm } from './FamilyForm'
 
 export function FamiliesPage() {
   const manager = useIsManager()
+  const user = useCurrentUser()
+  const canCreateFamily = user.role !== 'service_secretary'
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const families = useTable('families')
@@ -24,7 +27,7 @@ export function FamiliesPage() {
   return (
     <div className="grid gap-4">
       <PageHeader title="الأسر">
-        {manager && <Button onClick={() => setAdding(true)}><Plus className="size-4" />إضافة أسرة</Button>}
+        {canCreateFamily && <Button onClick={() => setAdding(true)}><Plus className="size-4" />إضافة أسرة</Button>}
       </PageHeader>
       <Ready queries={[families, members, assignments, groups]}>
         {() => {
