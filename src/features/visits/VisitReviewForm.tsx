@@ -17,7 +17,11 @@ export function VisitReviewForm({ visit, onClose }: { visit: Visit; onClose: () 
         { value: 'needs_followup', label: 'مطلوب استكمال أو متابعة' },
       ],
     },
-    { name: 'review_notes', label: 'ملاحظات أمين الخدمة', type: 'textarea', wide: true },
+    {
+      name: 'review_notes', label: 'ملاحظات أمين الخدمة', type: 'textarea', wide: true,
+      required: true, showIf: (values) => values.review_status === 'needs_followup',
+      hint: 'اكتب ما المطلوب استكماله حتى تظهر الملاحظات للخادم.',
+    },
   ]
 
   return (
