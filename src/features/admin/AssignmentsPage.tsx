@@ -94,6 +94,12 @@ export function AssignmentsPage() {
   const [editingGroup, setEditingGroup] = useState<ServantGroup | null | undefined>(undefined)
   const [history, setHistory] = useState<Family>()
   const [ending, setEnding] = useState<FamilyGroupAssignment>()
+  const [deletingGroup, setDeletingGroup] = useState<ServantGroup>()
+  const deleteGroup = useSave(async (group: ServantGroup) => {
+    const { error } = await db().rpc('admin_delete_servant_group', { _group_id: group.id })
+    if (error) throw error
+    setDeletingGroup(undefined)
+  }, 'تم حذف المجموعة وسجل إسناداتها السابق')
   const end = useSave((a: FamilyGroupAssignment) => updateRow('family_group_assignments', a.id, { unassigned_at: new Date().toISOString() }), 'تم إنهاء الإسناد')
 
   return <div className="grid gap-4">
@@ -112,7 +118,7 @@ export function AssignmentsPage() {
             {groups.data!.map((g) => {
               const names = members.data!.filter((m) => m.group_id === g.id).map((m) => people.get(m.servant_id) ?? 'خادم')
               return <section key={g.id} className="rounded-xl border border-slate-200 bg-white p-4">
-                <div className="flex items-start justify-between gap-2"><div><h2 className="font-bold">{g.name}</h2><p className="mt-1 text-sm text-slate-500">{names.join('، ') || 'لا يوجد أعضاء'}</p></div><LinkButton onClick={() => setEditingGroup(g)}>تعديل</LinkButton></div>
+                <div className="flex items-start justify-between gap-2"><div><h2 className="font-bold">{g.name}</h2><p className="mt-1 text-sm text-slate-500">{names.join('، ') || 'لا يوجد أعضاء'}</p></div><RowActions><LinkButton onClick={() => setEditingGroup(g)}>تعديل</LinkButton><LinkButton danger onClick={() => setDeletingGroup(g)}>حذف</LinkButton></RowActions></div>
               </section>
             })}
           </div>
@@ -150,6 +156,7 @@ export function AssignmentsPage() {
         </>
       }}
     </Ready>
+    {deletingGroup && <ConfirmDialog open title="حذف مجموعة خدام" message={`سيتم حذف المجموعة «${deletingGroup.name}» وسجل إسناداتها التاريخي. لن يتم الحذف إذا كان بها أسر مسندة حاليًا؛ انقل الأسر أو أنهِ إسنادها أولًا. هل تريد المتابعة؟`} confirmLabel="حذف المجموعة" onCancel={() => setDeletingGroup(undefined)} onConfirm={() => deleteGroup.mutate(deletingGroup)} />}
     {ending && <ConfirmDialog open title="إنهاء الإسناد" message="ستصبح الأسرة غير مسندة لأي مجموعة. هل تريد المتابعة؟"
       confirmLabel="إنهاء الإسناد" onCancel={() => setEnding(undefined)} onConfirm={() => { end.mutate(ending); setEnding(undefined) }} />}
   </div>
