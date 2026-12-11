@@ -10,6 +10,7 @@ import type { Education, Employment } from '../../types/db'
 import { GENDER, INSTITUTION, LIFE, MARITAL, RELATIONSHIP, STAGE, label } from '../../types/labels'
 import { MeasurementsHistory } from '../clothing/Measurements'
 import { useCanEditMembers } from '../families/access'
+import { useCurrentUser } from '../auth/context'
 import { MemberForm } from './MemberForm'
 import { EducationForm, EmploymentForm } from './RecordForms'
 
@@ -22,6 +23,8 @@ export function MemberPage() {
   const education = useTable('education_records', { member_id: id })
   const employment = useTable('employment_records', { member_id: id })
   const canEdit = useCanEditMembers()
+  const user = useCurrentUser()
+  const readOnly = user.role === 'service_secretary'
   const [dialog, setDialog] = useState<Dialog>()
   const close = () => setDialog(undefined)
 
@@ -47,7 +50,7 @@ export function MemberPage() {
             ]} />
 
             <section className="grid gap-3">
-              <PageHeader title="الدراسة"><Button variant="secondary" onClick={() => setDialog({ kind: 'edu' })}>إضافة سجل دراسي</Button></PageHeader>
+              <PageHeader title="الدراسة">{!readOnly && <Button variant="secondary" onClick={() => setDialog({ kind: 'edu' })}>إضافة سجل دراسي</Button>}</PageHeader>
               {!education.data!.length && <EmptyState title="لا توجد سجلات دراسية" />}
               {newest(education.data!).map((e, i) => (
                 <div key={e.id} className="grid gap-1">
@@ -59,13 +62,13 @@ export function MemberPage() {
                     ['الصف / الفرقة', e.grade], ['يحتاج مساعدة دراسية', e.needs_study_assistance ? 'نعم' : 'لا'],
                     ['تفاصيل الاحتياج', e.study_assistance_notes], ['ملاحظات', e.notes],
                   ]} />
-                  <RowActions><LinkButton onClick={() => setDialog({ kind: 'edu', record: e })}>تعديل</LinkButton><DeleteButton table="education_records" id={e.id} what="السجل الدراسي" /></RowActions>
+                  {!readOnly && <RowActions><LinkButton onClick={() => setDialog({ kind: 'edu', record: e })}>تعديل</LinkButton><DeleteButton table="education_records" id={e.id} what="السجل الدراسي" /></RowActions>}
                 </div>
               ))}
             </section>
 
             <section className="grid gap-3">
-              <PageHeader title="العمل والدخل"><Button variant="secondary" onClick={() => setDialog({ kind: 'work' })}>إضافة بيانات عمل</Button></PageHeader>
+              <PageHeader title="العمل والدخل">{!readOnly && <Button variant="secondary" onClick={() => setDialog({ kind: 'work' })}>إضافة بيانات عمل</Button>}</PageHeader>
               {!employment.data!.length && <EmptyState title="لا توجد بيانات عمل" />}
               {newest(employment.data!).map((w, i) => (
                 <div key={w.id} className="grid gap-1">
@@ -75,7 +78,7 @@ export function MemberPage() {
                     ['الدخل الشهري', w.monthly_income == null ? null : money(Number(w.monthly_income), w.currency)],
                     ['دخل آخر', w.other_income == null ? null : money(Number(w.other_income), w.currency)], ['ملاحظات', w.notes],
                   ]} />
-                  <RowActions><LinkButton onClick={() => setDialog({ kind: 'work', record: w })}>تعديل</LinkButton><DeleteButton table="employment_records" id={w.id} what="سجل العمل" /></RowActions>
+                  {!readOnly && <RowActions><LinkButton onClick={() => setDialog({ kind: 'work', record: w })}>تعديل</LinkButton><DeleteButton table="employment_records" id={w.id} what="سجل العمل" /></RowActions>}
                 </div>
               ))}
             </section>
