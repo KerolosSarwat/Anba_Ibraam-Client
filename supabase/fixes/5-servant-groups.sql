@@ -83,3 +83,30 @@ begin
 end $$;
 revoke all on function public.set_servant_group_members(uuid,uuid[]) from public;
 grant execute on function public.set_servant_group_members(uuid,uuid[]) to authenticated;
+
+-- Keep legacy individual assignments written by older app versions in sync with groups.
+insert into public.family_group_assignments(family_id,group_id,assigned_by,assigned_at,notes)
+select fa.family_id,gm.group_id,fa.assigned_by,fa.assigned_at,fa.notes
+from public.family_assignments fa join public.servant_group_members gm on gm.servant_id=fa.servant_id
+where fa.unassigned_at is null
+and not exists(select 1 from public.family_group_assignments fga where fga.family_id=fa.family_id and fga.unassigned_at is null)
+on conflict do nothing;
+
+create or replace function private.sync_legacy_family_assignment()
+returns trigger language plpgsql security definer set search_path=public as $$
+declare v_group_id uuid; v_name text;
+begin
+ if new.unassigned_at is not null then return new; end if;
+ select group_id into v_group_id from public.servant_group_members where servant_id=new.servant_id order by created_at limit 1;
+ if v_group_id is null then
+   select full_name into v_name from public.profiles where id=new.servant_id;
+   insert into public.servant_groups(name,created_by) values('مجموعة '||coalesce(v_name,'خادم'),new.assigned_by) returning id into v_group_id;
+   insert into public.servant_group_members(group_id,servant_id) values(v_group_id,new.servant_id) on conflict(group_id,servant_id) do nothing;
+ end if;
+ update public.family_group_assignments set unassigned_at=now() where family_id=new.family_id and unassigned_at is null;
+ insert into public.family_group_assignments(family_id,group_id,assigned_by,assigned_at,notes) values(new.family_id,v_group_id,new.assigned_by,new.assigned_at,new.notes);
+ return new;
+end $$;
+drop trigger if exists sync_legacy_family_assignment on public.family_assignments;
+create trigger sync_legacy_family_assignment after insert or update of family_id,servant_id,unassigned_at on public.family_assignments
+for each row when (new.unassigned_at is null) execute function private.sync_legacy_family_assignment();
