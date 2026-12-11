@@ -13,6 +13,6 @@ export const NAV_ITEMS: NavItem[] = [
   { path: '/clothing', label: 'ملابس العيد', icon: Shirt },
   { path: '/reports', label: 'التقارير', icon: BarChart3 },
   { path: '/servants', label: 'إدارة الخدام', icon: UserCog, roles: ['admin'] },
-  { path: '/assignments', label: 'مجموعات الخدام وإسناد الأسر', icon: UserCheck, roles: MANAGERS },
+  { path: '/assignments', label: 'مجموعات الخدام وإسناد الأسر', icon: UserCheck, roles: ['admin'] },
   { path: '/account', label: 'إعدادات الحساب', icon: Settings },
 ]
