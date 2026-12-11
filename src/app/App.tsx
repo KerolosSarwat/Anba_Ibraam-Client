@@ -66,7 +66,7 @@ export function App() {
                   <Route element={<RequireRole roles={VISIT_REVIEWERS} />}>
                     <Route path="visit-reviews" element={<Page title="مراجعة الافتقادات"><VisitsPanel reviewOnly /></Page>} />
                   </Route>
-                  <Route element={<RequireRole roles={MANAGERS} />}>
+                  <Route element={<RequireRole roles={['admin']} />}>
                     <Route path="reports/legacy" element={<ReportsPage />} />
                     <Route path="servants" element={<ServantsPage />} />
                     <Route path="assignments" element={<AssignmentsPage />} />
