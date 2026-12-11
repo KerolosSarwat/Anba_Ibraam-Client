@@ -21,7 +21,7 @@ import { LoginPage } from '../features/auth/LoginPage'
 import { RequireAuth, RequireRole } from '../features/auth/guards'
 import { DashboardPage } from '../features/dashboard/DashboardPage'
 import { configError } from '../lib/supabase'
-import { MANAGERS, VISIT_REVIEWERS } from '../types/roles'
+import { VISIT_REVIEWERS } from '../types/roles'
 
 // مركز التقارير في حزمة منفصلة: لا يزيد حجم التحميل الأول
 const ReportCenterPage = lazy(() => import('../features/reporting/center/ReportCenterPage').then((m) => ({ default: m.ReportCenterPage })))
