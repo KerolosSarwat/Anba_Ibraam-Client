@@ -72,6 +72,10 @@ returns void language plpgsql security definer set search_path=public as $$
 begin
  if not private.is_manager() then raise exception 'غير مصرح'; end if;
  if not exists(select 1 from public.servant_groups where id=_group_id) then raise exception 'المجموعة غير موجودة'; end if;
+ update public.family_assignments fa set unassigned_at=now()
+ where fa.unassigned_at is null
+ and fa.servant_id in (select oldm.servant_id from public.servant_group_members oldm where oldm.group_id=_group_id and not (oldm.servant_id=any(coalesce(_servant_ids,'{}'::uuid[]))))
+ and exists(select 1 from public.family_group_assignments fga where fga.group_id=_group_id and fga.family_id=fa.family_id and fga.unassigned_at is null);
  delete from public.servant_group_members where group_id=_group_id;
  insert into public.servant_group_members(group_id,servant_id)
  select _group_id,x from unnest(coalesce(_servant_ids,'{}'::uuid[])) x join public.profiles p on p.id=x and p.is_active
