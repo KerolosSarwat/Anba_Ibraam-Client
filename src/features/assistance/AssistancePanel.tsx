@@ -46,7 +46,7 @@ export function AssistancePanel({ familyId }: { familyId?: string }) {
 
   return (
     <div className="grid gap-3">
-      <Button className="no-print justify-self-start" onClick={() => setForm({})}>إضافة مساعدة</Button>
+      {user.role !== 'service_secretary' && <Button className="no-print justify-self-start" onClick={() => setForm({})}>إضافة مساعدة</Button>}
       <Ready queries={[records, families, members, types, profiles]}>
         {() => {
           const fam = byId(families.data)
@@ -70,7 +70,7 @@ export function AssistancePanel({ familyId }: { familyId?: string }) {
               header: 'الإجراءات', cell: (r) => (
                 <RowActions>
                   <LinkButton onClick={() => setShown(r)}>التفاصيل</LinkButton>
-                  {(manager || r.created_by === user.id) && <LinkButton onClick={() => setForm({ record: r })}>تعديل</LinkButton>}
+                  {user.role !== 'service_secretary' && (manager || r.created_by === user.id) && <LinkButton onClick={() => setForm({ record: r })}>تعديل</LinkButton>}
                   {manager && <DeleteButton table="assistance_records" id={r.id} what="المساعدة" />}
                 </RowActions>
               ),
