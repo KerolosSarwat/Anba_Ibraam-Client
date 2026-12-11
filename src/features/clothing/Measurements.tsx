@@ -61,7 +61,7 @@ export function MeasurementsHistory({ member }: { member: Member }) {
   const [open, setOpen] = useState(false)
   return (
     <section className="grid gap-3">
-      <PageHeader title="مقاسات الملابس"><Button variant="secondary" onClick={() => setOpen(true)}>تسجيل مقاسات</Button></PageHeader>
+      <PageHeader title="مقاسات الملابس">{user.role !== 'service_secretary' && <Button variant="secondary" onClick={() => setOpen(true)}>تسجيل مقاسات</Button>}</PageHeader>
       <Ready queries={[rows, definitions, profiles]}>
         {() => {
           const defs = byId(definitions.data)
@@ -80,7 +80,7 @@ export function MeasurementsHistory({ member }: { member: Member }) {
           )
         }}
       </Ready>
-      {open && <MeasurementForm member={member} onClose={() => setOpen(false)} />}
+      {open && user.role !== 'service_secretary' && <MeasurementForm member={member} onClose={() => setOpen(false)} />}
     </section>
   )
 }
