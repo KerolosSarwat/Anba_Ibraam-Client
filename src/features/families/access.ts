@@ -1,9 +1,13 @@
 import { useTable } from '../../lib/data'
-import { MANAGERS } from '../../types/roles'
+import { MANAGERS, VISIT_REVIEWERS } from '../../types/roles'
 import { useCurrentUser } from '../auth/context'
 
 export function useIsManager() {
   return MANAGERS.includes(useCurrentUser().role)
+}
+
+export function useCanReviewVisits() {
+  return VISIT_REVIEWERS.includes(useCurrentUser().role)
 }
 
 /** يطابق سياسة members_update: مسؤول أو خادم بإسناد نشط. للتنظيم فقط، والحماية في RLS. */
