@@ -21,7 +21,7 @@ import { LoginPage } from '../features/auth/LoginPage'
 import { RequireAuth, RequireRole } from '../features/auth/guards'
 import { DashboardPage } from '../features/dashboard/DashboardPage'
 import { configError } from '../lib/supabase'
-import { MANAGERS } from '../types/roles'
+import { MANAGERS, VISIT_REVIEWERS } from '../types/roles'
 
 // مركز التقارير في حزمة منفصلة: لا يزيد حجم التحميل الأول
 const ReportCenterPage = lazy(() => import('../features/reporting/center/ReportCenterPage').then((m) => ({ default: m.ReportCenterPage })))
@@ -63,6 +63,9 @@ export function App() {
                   {/* مركز التقارير لكل الأدوار: كل تقرير يحدد أدواره، والبيانات تحميها RLS */}
                   <Route path="reports" element={<Suspense fallback={<Loading />}><ReportCenterPage /></Suspense>} />
                   <Route path="reports/:id" element={<Suspense fallback={<Loading />}><ReportPage /></Suspense>} />
+                  <Route element={<RequireRole roles={VISIT_REVIEWERS} />}>
+                    <Route path="visit-reviews" element={<Page title="مراجعة الافتقادات"><VisitsPanel reviewOnly /></Page>} />
+                  </Route>
                   <Route element={<RequireRole roles={MANAGERS} />}>
                     <Route path="reports/legacy" element={<ReportsPage />} />
                     <Route path="servants" element={<ServantsPage />} />
