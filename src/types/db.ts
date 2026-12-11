@@ -4,6 +4,7 @@ import type { Role } from './roles'
 export type Gender = 'male' | 'female' | 'unspecified'
 export type Relationship = 'head' | 'spouse' | 'child' | 'parent' | 'grandparent' | 'sibling' | 'relative' | 'other'
 export type LifeStatus = 'living' | 'deceased'
+export type VisitReviewStatus = 'pending' | 'reviewed' | 'needs_followup'
 
 export type Profile = { id: string; full_name: string; phone: string | null; is_active: boolean; created_at: string }
 export type UserRole = { user_id: string; role: Role }
@@ -34,6 +35,7 @@ export type Employment = {
 export type Visit = {
   id: string; family_id: string; visited_by: string; visit_date: string; visit_type: string
   persons_met: string | null; summary: string | null; needs: string | null; notes: string | null; created_at: string
+  review_status: VisitReviewStatus; review_notes: string | null; reviewed_by: string | null; reviewed_at: string | null
 }
 export type AssistanceType = { id: string; name: string; is_active: boolean }
 export type Assistance = {
