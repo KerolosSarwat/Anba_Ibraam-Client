@@ -7,7 +7,7 @@ import { Badge, LinkButton, PageHeader, Ready, Tabs } from '../../components/ui/
 import { insertRow, updateRow, useSave, useTable } from '../../lib/data'
 import type { MeasurementDefinition } from '../../types/db'
 import { GENDER, label, toOptions } from '../../types/labels'
-import { useIsManager } from '../families/access'
+import { useCurrentUser } from '../auth/context'
 import { withCurrent } from '../members/options'
 import { ClothingReport } from './ClothingReport'
 import { optionList } from './definitions'
@@ -62,7 +62,7 @@ function Definitions() {
 }
 
 export function ClothingPage() {
-  const manager = useIsManager()
+  const manager = useCurrentUser().role === 'admin'
   const [tab, setTab] = useState('report')
   return (
     <div className="grid gap-4">
