@@ -29,7 +29,7 @@ function ServantForm({ profile, roles, self, onClose }: { profile: Profile; role
   })
   const fields: Field[] = [
     { name: 'full_name', label: 'الاسم', required: true },
-    { name: 'phone', label: 'الموبايل', type: 'tel' },
+
     ...(self ? [] : [
       { name: 'role', label: 'الدور', type: 'select', required: true, options: toOptions(ROLE_LABELS) },
       { name: 'is_active', label: 'حساب نشط', type: 'checkbox' },
@@ -44,28 +44,36 @@ export function ServantsPage() {
   const admin = user.role === 'admin'
   const profiles = useTable('profiles')
   const roles = useTable('user_roles')
-  const assignments = useTable('family_assignments', { unassigned_at: null })
+  const groupMembers = useTable('servant_group_members')
+  const groupAssignments = useTable('family_group_assignments', { unassigned_at: null })
   const [editing, setEditing] = useState<Profile>()
   const [creating, setCreating] = useState(false)
+  const syncPhones = useSave(async () => {
+    const { data, error } = await db().functions.invoke('admin-sync-servant-phones', { body: {} })
+    if (error) throw new Error(error.message)
+    if (data?.error) throw new Error(data.error)
+    if (data?.skipped) throw new Error('تم تحديث ' + data.updated + ' حسابًا، وتعذر تحديث ' + data.skipped + ' حسابات.')
+  }, 'تم تجهيز حسابات الخدام للدخول برقم الموبايل')
   const rolesOf = (id: string) => (roles.data ?? []).filter((r) => r.user_id === id).map((r) => r.role)
 
   return (
     <div className="grid gap-4">
-      <PageHeader title="إدارة الخدام"><Link to="/assignments" className={LINK}>إسناد الأسر</Link></PageHeader>
-      {admin && <Button className="justify-self-start" onClick={() => setCreating(true)}>إضافة خادم جديد</Button>}
+      <PageHeader title="إدارة الخدام"><Link to="/assignments" className={LINK}>مجموعات الخدام وإسناد الأسر</Link></PageHeader>
+      {admin && <div className="flex flex-wrap gap-2"><Button onClick={() => setCreating(true)}>إضافة خادم جديد</Button><Button variant="secondary" onClick={() => syncPhones.mutate()} loading={syncPhones.isPending}>تجهيز الحسابات الحالية للدخول بالموبايل</Button></div>}
       <p className="rounded-lg bg-brand-50 p-3 text-sm">
         {admin
           ? 'يمكنك إنشاء حساب خادم جديد من هنا، وسيُضاف تلقائيًا بدور خادم. ويمكنك تغيير دوره أو إسناد الأسر له بعد الإنشاء.'
           : 'عرض بيانات الخدام متاح للمشرف، أما إنشاء الحسابات وتعديل الأدوار فمتاح لمسؤول النظام فقط.'}
       </p>
-      <Ready queries={[profiles, roles, assignments]}>
+      <Ready queries={[profiles, roles, groupMembers, groupAssignments]}>
         {() => (
           <DataTable rows={[...profiles.data!].sort((a, b) => a.full_name.localeCompare(b.full_name, 'ar'))} rowKey={(p) => p.id} empty="لا يوجد خدام" columns={[
             { header: 'الاسم', cell: (p) => <b>{p.full_name}</b> },
             { header: 'الموبايل', cell: (p) => <bdi dir="ltr">{p.phone ?? '—'}</bdi> },
             { header: 'الدور', cell: (p) => rolesOf(p.id).map((r) => ROLE_LABELS[r]).join('، ') || <Badge tone="amber">بدون دور</Badge> },
             { header: 'الحالة', cell: (p) => <Badge tone={p.is_active ? 'green' : 'gray'}>{p.is_active ? 'نشط' : 'غير نشط'}</Badge> },
-            { header: 'الأسر المسندة', cell: (p) => <Link className={LINK} to={`/families?servant=${p.id}`}>{num(assignments.data!.filter((a) => a.servant_id === p.id).length)} — عرض</Link> },
+            { header: 'المجموعات', cell: (p) => num(groupMembers.data!.filter((m) => m.servant_id === p.id).length) },
+            { header: 'الأسر المسندة للمجموعات', cell: (p) => { const ids = groupMembers.data!.filter((m) => m.servant_id === p.id).map((m) => m.group_id); return num(new Set(groupAssignments.data!.filter((a) => ids.includes(a.group_id)).map((a) => a.family_id)).size) } },
             ...(admin ? [{ header: 'الإجراءات', cell: (p: Profile) => <LinkButton onClick={() => setEditing(p)}>تعديل</LinkButton> }] : []),
           ]} />
         )}

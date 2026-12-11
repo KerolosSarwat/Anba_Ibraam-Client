@@ -5,7 +5,7 @@ import { DataTable } from '../../components/ui/DataTable'
 import { Badge, Details, LINK, LinkButton, Ready, Tabs } from '../../components/ui/page'
 import { EmptyState } from '../../components/ui/states'
 import { useTable } from '../../lib/data'
-import { byId, familyIncome, isStudent, latestByMember, latestMeasurements, measurementValue, servantName } from '../../lib/domain'
+import { familyIncome, isStudent, latestByMember, latestMeasurements, measurementValue } from '../../lib/domain'
 import { formatDate, num, totalsText } from '../../lib/format'
 import type { Member } from '../../types/db'
 import { INSTITUTION, label } from '../../types/labels'
@@ -40,21 +40,21 @@ export function FamilyPage() {
   const employment = useTable('employment_records', { member_id: ids }, !!members.data)
   const measurements = useTable('clothing_measurements', { member_id: ids }, !!members.data)
   const definitions = useTable('measurement_definitions')
-  const assignments = useTable('family_assignments', { family_id: id, unassigned_at: null })
-  const profiles = useTable('profiles')
+  const assignments = useTable('family_group_assignments', { family_id: id, unassigned_at: null })
+  const groups = useTable('servant_groups')
   const [dialog, setDialog] = useState<'family' | 'member' | 'visit' | 'assistance'>()
   const [measuring, setMeasuring] = useState<Member>()
   const close = () => setDialog(undefined)
 
   return (
-    <Ready queries={[families, members, education, employment, measurements, definitions, assignments, profiles]}>
+    <Ready queries={[families, members, education, employment, measurements, definitions, assignments, groups]}>
       {() => {
         const family = families.data![0]
         if (!family) return <EmptyState title="الأسرة غير موجودة أو ليست لديك صلاحية لعرضها" />
         const list = [...members.data!].sort((a, b) => Number(b.is_head_of_family) - Number(a.is_head_of_family) || (a.birth_date ?? '9').localeCompare(b.birth_date ?? '9'))
         const assignment = assignments.data![0]
         const servant = !assignment ? (manager ? 'غير مسندة' : '—')
-          : assignment.servant_id === user.id ? user.fullName : servantName(byId(profiles.data), assignment.servant_id)
+          : groups.data!.find((g) => g.id === assignment.group_id)?.name ?? '—'
         const income = familyIncome(list, employment.data!)
         const edu = latestByMember(education.data!)
         const work = latestByMember(employment.data!)
@@ -70,7 +70,7 @@ export function FamilyPage() {
               </div>
               <h1 className="text-2xl font-bold">{family.display_name}</h1>
               <dl className="grid gap-2 text-sm sm:grid-cols-4">
-                {[['العنوان', family.address], ['المنطقة', family.area], ['الخادم الحالي', servant], ['عدد الأفراد', num(list.length)]].map(([k, v]) => (
+                {[['العنوان', family.address], ['المنطقة', family.area], ['المجموعة المسؤولة', servant], ['عدد الأفراد', num(list.length)]].map(([k, v]) => (
                   <div key={k}><dt className="text-xs opacity-70">{k}</dt><dd className="font-semibold">{v || '—'}</dd></div>
                 ))}
               </dl>

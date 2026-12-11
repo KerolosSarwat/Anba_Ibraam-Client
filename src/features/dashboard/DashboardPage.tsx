@@ -6,7 +6,6 @@ import { byId, isStudent, latestByMember } from '../../lib/domain'
 import { formatDate, money, monthStart, num, today, totalsText } from '../../lib/format'
 import { VISIT_TYPE, label } from '../../types/labels'
 import { summarize } from '../assistance/summary'
-import { useCurrentUser } from '../auth/context'
 import { useIsManager } from '../families/access'
 
 function Panel({ title, empty, children }: { title: string; empty: boolean; children: ReactNode }) {
@@ -23,11 +22,10 @@ const Row = ({ to, title, meta }: { to: string; title: string; meta: string }) =
 )
 
 export function DashboardPage() {
-  const user = useCurrentUser()
   const manager = useIsManager()
   const q = {
     families: useTable('families'), members: useTable('family_members'), education: useTable('education_records'),
-    mine: useTable('family_assignments', { servant_id: user.id, unassigned_at: null }), visits: useTable('visits'),
+    mine: useTable('family_group_assignments', { unassigned_at: null }), visits: useTable('visits'),
     assistance: useTable('assistance_records'), types: useTable('assistance_types'),
   }
 
@@ -52,7 +50,7 @@ export function DashboardPage() {
             ['إجمالي الأسر', num(families.length)],
             ['إجمالي الأفراد', num(q.members.data!.length)],
             ['الأسر النشطة', num(families.filter((f) => f.is_active).length)],
-            ['الأسر المسندة إليّ', num(q.mine.data!.length)],
+            ['الأسر المسندة لمجموعاتي', num(new Set(q.mine.data!.map((a) => a.family_id)).size)],
             ['عدد الزيارات', num(q.visits.data!.length)],
             ['مساعدات الشهر', num(month.length), totalsText(summary.total)],
             ['عدد الطلاب', num(students.length)],

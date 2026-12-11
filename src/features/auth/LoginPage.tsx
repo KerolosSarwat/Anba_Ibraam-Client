@@ -10,7 +10,7 @@ import { db } from '../../lib/supabase'
 import { useAuth } from './context'
 
 const schema = z.object({
-  email: z.string().trim().pipe(z.email('أدخل بريدًا إلكترونيًا صحيحًا')),
+  phone: z.string().trim().regex(/^01[0-9]{9}$/, 'رقم الموبايل يجب أن يتكون من 11 رقمًا ويبدأ بـ 01'),
   password: z.string().min(1, 'أدخل كلمة المرور'),
 })
 type Values = z.infer<typeof schema>
@@ -23,14 +23,14 @@ export function LoginPage() {
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { email: '', password: '' } })
+  } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { phone: '', password: '' } })
 
   if (session) return <Navigate to={from} replace />
   if (loading) return <Loading full />
 
   const submit = handleSubmit(async (values) => {
     try {
-      const { error } = await db().auth.signInWithPassword(values)
+      const { error } = await db().auth.signInWithPassword({ phone: '+20' + values.phone.slice(1), password: values.password })
       if (error) throw error
     } catch (error) {
       setError('root', { message: errorMessage(error) })
@@ -45,8 +45,8 @@ export function LoginPage() {
         </h1>
         <p className="mt-1 mb-6 text-center text-sm text-slate-500">تسجيل دخول الخدام</p>
         <form onSubmit={submit} noValidate className="grid gap-4">
-          <TextField label="البريد الإلكتروني" type="email" dir="ltr" autoComplete="email"
-            error={errors.email?.message} {...register('email')} />
+          <TextField label="رقم الموبايل" type="tel" dir="ltr" inputMode="numeric" autoComplete="username"
+            error={errors.phone?.message} {...register('phone')} />
           <TextField label="كلمة المرور" type="password" dir="ltr" autoComplete="current-password"
             error={errors.password?.message} {...register('password')} />
           {errors.root && (

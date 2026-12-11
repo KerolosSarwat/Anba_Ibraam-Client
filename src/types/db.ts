@@ -18,6 +18,9 @@ export type Member = {
   life_status: LifeStatus; marital_status: string | null; phone: string | null; lives_with_family: boolean
   notes: string | null; created_at: string
 }
+export type ServantGroup = { id: string; name: string; notes: string | null; created_by: string | null; created_at: string; updated_at: string }
+export type ServantGroupMember = { id: string; group_id: string; servant_id: string; created_at: string }
+export type FamilyGroupAssignment = { id: string; family_id: string; group_id: string; assigned_by: string | null; assigned_at: string; unassigned_at: string | null; notes: string | null }
 export type Assignment = {
   id: string; family_id: string; servant_id: string; assigned_by: string | null
   assigned_at: string; unassigned_at: string | null; notes: string | null
@@ -58,7 +61,7 @@ export type Measurement = {
 
 export type Tables = {
   profiles: Profile; user_roles: UserRole; families: Family; family_members: Member
-  family_assignments: Assignment; education_records: Education; employment_records: Employment
+  family_assignments: Assignment; servant_groups: ServantGroup; servant_group_members: ServantGroupMember; family_group_assignments: FamilyGroupAssignment; education_records: Education; employment_records: Employment
   visits: Visit; assistance_types: AssistanceType; assistance_records: Assistance
   assistance_items: AssistanceItem; measurement_definitions: MeasurementDefinition
   clothing_measurements: Measurement
