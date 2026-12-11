@@ -142,13 +142,19 @@ declare v_role public.app_role; v_group_id uuid; v_count integer;
 begin
  select ur.role into v_role from public.user_roles ur where ur.user_id=new.created_by
  order by case ur.role when 'admin' then 1 when 'supervisor' then 2 when 'servant' then 3 else 4 end limit 1;
- if v_role in ('supervisor'::public.app_role,'servant'::public.app_role) then
+ if v_role='supervisor'::public.app_role then
    select count(*) into v_count from public.servant_group_members where servant_id=new.created_by;
    select group_id into v_group_id from public.servant_group_members where servant_id=new.created_by order by created_at limit 1;
    if v_count <> 1 then
-     raise exception 'يجب أن تكون عضوًا في مجموعة واحدة فقط لإضافة أسرة. تواصل مع مسئول النظام لضبط عضويتك.';
+     raise exception 'يجب أن يكون المشرف عضوًا في مجموعة واحدة فقط لإضافة أسرة. تواصل مع مسئول النظام لضبط عضويتك.';
    end if;
    insert into public.family_group_assignments(family_id,group_id,assigned_by) values(new.id,v_group_id,new.created_by);
+ elsif v_role='servant'::public.app_role then
+   select count(*) into v_count from public.servant_group_members where servant_id=new.created_by;
+   if v_count=1 then
+     select group_id into v_group_id from public.servant_group_members where servant_id=new.created_by order by created_at limit 1;
+     insert into public.family_group_assignments(family_id,group_id,assigned_by) values(new.id,v_group_id,new.created_by);
+   end if;
  end if;
  return new;
 end $$;
