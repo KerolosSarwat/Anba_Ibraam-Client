@@ -75,7 +75,7 @@ export function MeasurementsHistory({ member }: { member: Member }) {
                 { header: 'القيمة', cell: (r) => <b>{measurementValue(r)}</b> },
                 { header: 'سجله', cell: (r) => servantName(people, r.created_by) },
                 { header: 'ملاحظات', cell: (r) => r.notes ?? '—' },
-                { header: 'الإجراءات', cell: (r) => (manager || r.created_by === user.id ? <DeleteButton table="clothing_measurements" id={r.id} what="القياس" /> : '—') },
+                { header: 'الإجراءات', cell: (r) => (user.role !== 'service_secretary' && (manager || r.created_by === user.id) ? <DeleteButton table="clothing_measurements" id={r.id} what="القياس" /> : '—') },
               ]} />
           )
         }}
