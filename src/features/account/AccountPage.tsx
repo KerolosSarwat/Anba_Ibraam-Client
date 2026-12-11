@@ -25,14 +25,14 @@ function MyProfile() {
   const profiles = useTable('profiles', { id: user.id })
   const [open, setOpen] = useState(false)
   const save = useSave(async (v: OutputValues) => {
-    await updateRow('profiles', user.id, { full_name: v.full_name, phone: v.phone, ...touched() })
+    await updateRow('profiles', user.id, { full_name: v.full_name, ...touched() })
     setOpen(false)
   })
   return (
     <>
-      <Button variant="secondary" className="justify-self-start" disabled={!profiles.data?.length} onClick={() => setOpen(true)}>تعديل الاسم والموبايل</Button>
+      <Button variant="secondary" className="justify-self-start" disabled={!profiles.data?.length} onClick={() => setOpen(true)}>تعديل الاسم</Button>
       {open && <FormDialog title="تعديل بياناتي" initial={profiles.data![0]} pending={save.isPending} onClose={() => setOpen(false)} onSubmit={(v) => save.mutate(v)}
-        fields={[{ name: 'full_name', label: 'الاسم', required: true }, { name: 'phone', label: 'الموبايل', type: 'tel' }]} />}
+        fields={[{ name: 'full_name', label: 'الاسم', required: true }]} />}
     </>
   )
 }
