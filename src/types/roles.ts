@@ -9,4 +9,4 @@ export const ROLE_LABELS: Record<Role, string> = {
 }
 
 export const MANAGERS: readonly Role[] = ['admin', 'supervisor']
-export const VISIT_REVIEWERS: readonly Role[] = ['admin']
+export const VISIT_REVIEWERS: readonly Role[] = ['admin', 'supervisor']
