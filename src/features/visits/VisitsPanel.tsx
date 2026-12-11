@@ -67,7 +67,7 @@ export function VisitsPanel({ familyId, reviewOnly = false }: { familyId?: strin
                 <RowActions>
                   <LinkButton onClick={() => setShown(v)}>التفاصيل</LinkButton>
                   {reviewer && <LinkButton onClick={() => setReviewing(v)}>مراجعة</LinkButton>}
-                  {(manager || v.visited_by === user.id) && <LinkButton onClick={() => setForm({ visit: v })}>تعديل</LinkButton>}
+                  {user.role !== 'service_secretary' && (manager || v.visited_by === user.id) && <LinkButton onClick={() => setForm({ visit: v })}>تعديل</LinkButton>}
                   {manager && <DeleteButton table="visits" id={v.id} what="الزيارة" />}
                 </RowActions>
               ),
