@@ -74,11 +74,13 @@ export function FamilyPage() {
                   <div key={k}><dt className="text-xs opacity-70">{k}</dt><dd className="font-semibold">{v || '—'}</dd></div>
                 ))}
               </dl>
-              <div className="no-print flex flex-wrap gap-2">
-                <Button variant="secondary" onClick={() => setDialog('member')}>إضافة فرد</Button>
-                <Button variant="secondary" onClick={() => setDialog('visit')}>تسجيل افتقاد</Button>
-                <Button variant="secondary" onClick={() => setDialog('assistance')}>إضافة مساعدة</Button>
-              </div>
+              {user.role !== 'service_secretary' && (
+                <div className="no-print flex flex-wrap gap-2">
+                  <Button variant="secondary" onClick={() => setDialog('member')}>إضافة فرد</Button>
+                  <Button variant="secondary" onClick={() => setDialog('visit')}>تسجيل افتقاد</Button>
+                  <Button variant="secondary" onClick={() => setDialog('assistance')}>إضافة مساعدة</Button>
+                </div>
+              )}
             </header>
 
             <Tabs tabs={TABS} active={tab} onChange={(value) => setParams({ tab: value }, { replace: true })} />
